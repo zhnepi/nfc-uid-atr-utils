@@ -1,0 +1,51 @@
+{
+  "name": "nfc-uid-atr-utils",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI & ES module for NFC/RFID UID byte-order conversion (Hex, Reverse Hex, 8H10D, 6H8D, Wiegand 26) and ISO 7816 Smart Card ATR checksum validation.",
+  "type": "module",
+  "main": "index.mjs",
+  "types": "index.d.ts",
+  "bin": {
+    "nfc-uid-atr-utils": "./cli.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "cli.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "nfc",
+    "rfid",
+    "uid",
+    "8h10d",
+    "wiegand",
+    "wiegand26",
+    "pcsc",
+    "smartcard",
+    "iso7816",
+    "iso14443",
+    "atr",
+    "mifare",
+    "desfire",
+    "ntag",
+    "acr122u",
+    "acr1552u"
+  ],
+  "homepage": "https://elvantic.com/en/nfc-uid-converter/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhnepi/nfc-uid-atr-utils.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhnepi/nfc-uid-atr-utils/issues"
+  },
+  "license": "MIT"
+}
