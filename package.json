@@ -1,7 +1,7 @@
 {
   "name": "nfc-uid-atr-utils",
-  "version": "1.0.0",
-  "description": "Zero-dependency CLI & ES module for NFC/RFID UID byte-order conversion (Hex, Reverse Hex, 8H10D, 6H8D, Wiegand 26) and ISO 7816 Smart Card ATR checksum validation.",
+  "version": "1.1.0",
+  "description": "Zero-dependency CLI & ES module for NFC/RFID UID byte-order conversion (Hex, Reverse Hex, 8H10D, 6H8D, Wiegand 26), ISO 7816 ATR checksum validation, and PC/SC APDU building.",
   "type": "module",
   "main": "index.mjs",
   "types": "index.d.ts",

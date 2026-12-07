@@ -28,3 +28,24 @@ export interface AtrChecksumResult {
 }
 
 export function verifyAtrChecksum(atrHex: string): AtrChecksumResult;
+
+export interface BuildPcscApduOptions {
+  preset?: 'get_uid' | 'ntag_read' | 'ntag_write' | 'mifare_auth' | 'desfire_select' | 'iso15693_read';
+  block?: number;
+  dataHex?: string;
+  keyHex?: string;
+  keyType?: 'A' | 'B';
+  keySlot?: 0 | 1;
+}
+
+export interface PcscApduResult {
+  preset: string;
+  commands: string[];
+  cla?: string;
+  ins?: string;
+  p1?: string;
+  p2?: string;
+  expectedSw: string;
+}
+
+export function buildPcscApdu(options?: BuildPcscApduOptions): PcscApduResult;

@@ -1,11 +1,12 @@
 # nfc-uid-atr-utils
 
-Zero-dependency JavaScript / TypeScript ES module for converting **4-byte, 7-byte, and 10-byte NFC / RFID UIDs** across `MSB Hex`, `LSB Reversed Hex`, `8H10D` (10-digit keyboard-wedge decimal), `6H8D`, and `Wiegand 26` (`FC,Card`), plus validating **ISO/IEC 7816 Smart Card ATR** `TCK` checksums.
+Zero-dependency JavaScript / TypeScript ES module for converting **4-byte, 7-byte, and 10-byte NFC / RFID UIDs** across `MSB Hex`, `LSB Reversed Hex`, `8H10D` (10-digit keyboard-wedge decimal), `6H8D`, and `Wiegand 26` (`FC,Card`), validating **ISO/IEC 7816 Smart Card ATR** `TCK` checksums, and building **PC/SC APDU frames**.
 
 ## Online Interactive Browser Tools (No Install Needed)
 
 - **[Online NFC & RFID UID Converter (`8H10D` / Reverse Byte Order / Wiegand 26 / HID Simulator)](https://elvantic.com/en/nfc-uid-converter/)**
 - **[Online Smart Card ATR Parser & APDU `SW1 SW2` Status Word Lookup](https://elvantic.com/en/smart-card-atr-parser/)**
+- **[PC/SC APDU Command Builder & Keyboard-Wedge OEM Configurator](https://elvantic.com/en/pcsc-apdu-command-builder/)**
 - **[Side-by-Side 4-Model Smart Card & NFC Reader Spec Comparator & CSV BOM Builder](https://elvantic.com/en/compare-models/)**
 - **[Interactive 3-Step NFC & Smart Card Hardware Selector](https://elvantic.com/en/hardware-selector/)**
 
@@ -14,6 +15,8 @@ Zero-dependency JavaScript / TypeScript ES module for converting **4-byte, 7-byt
 ```sh
 npx nfc-uid-atr-utils 04A1B2C3
 npx nfc-uid-atr-utils --atr "3B 8F 80 01 80 4F 0C A0 00 00 03 06 03 00 01 00 00 00 00 6A"
+npx nfc-uid-atr-utils --apdu ntag_read 4
+npx nfc-uid-atr-utils --apdu mifare_auth 4
 ```
 
 ## Why UID Numbers Mismatch Between PC/SC and USB Keyboard Readers

@@ -1,8 +1,9 @@
 /**
- * Zero-dependency NFC/RFID UID & ISO 7816 ATR utility functions.
+ * Zero-dependency NFC/RFID UID, ISO 7816 ATR, and PC/SC APDU utility functions.
  * Interactive web versions & hardware compatibility matrix:
  * - https://elvantic.com/en/nfc-uid-converter/
  * - https://elvantic.com/en/smart-card-atr-parser/
+ * - https://elvantic.com/en/pcsc-apdu-command-builder/
  */
 
 export function normalizeHexBytes(input) {
@@ -86,5 +87,63 @@ export function verifyAtrChecksum(atrHex) {
     valid: xor === 0,
     tckPresent: true,
     expectedXorZero: xor,
+  };
+}
+
+export const APDU_PRESETS = Object.freeze({
+  get_uid: { cla: 'FF', ins: 'CA', p1: '00', p2: '00', le: '00', expectedSw: '9000' },
+  ntag_read: { cla: 'FF', ins: 'B0', p1: '00', le: '10', expectedSw: '9000' },
+  ntag_write: { cla: 'FF', ins: 'D6', p1: '00', lc: '04', expectedSw: '9000' },
+  desfire_select: { cla: '90', ins: '5A', p1: '00', p2: '00', lc: '03', data: ['00', '00', '00'], le: '00', expectedSw: '9100' },
+  iso15693_read: { cla: 'FF', ins: 'B0', p1: '00', le: '04', expectedSw: '9000' },
+});
+
+export function buildPcscApdu(options = {}) {
+  const preset = options.preset || 'get_uid';
+  const blockNum = Math.max(0, Math.min(255, Number.parseInt(String(options.block ?? 4), 10) || 0));
+  const blockHex = blockNum.toString(16).toUpperCase().padStart(2, '0');
+  let bytes;
+
+  if (preset === 'get_uid') {
+    bytes = ['FF', 'CA', '00', '00', '00'];
+  } else if (preset === 'ntag_read') {
+    bytes = ['FF', 'B0', '00', blockHex, '10'];
+  } else if (preset === 'ntag_write') {
+    const data = normalizeHexBytes(options.dataHex ?? '01020304');
+    if (data.length !== 4) {
+      throw new Error(`NTAG write requires exactly 4 bytes (got ${data.length}).`);
+    }
+    bytes = ['FF', 'D6', '00', blockHex, '04', ...data];
+  } else if (preset === 'mifare_auth') {
+    const key = normalizeHexBytes(options.keyHex ?? 'FFFFFFFFFFFF');
+    if (key.length !== 6) {
+      throw new Error(`MIFARE key requires exactly 6 bytes (got ${key.length}).`);
+    }
+    const keyType = options.keyType === 'B' ? '61' : '60';
+    const slot = Number(options.keySlot) === 1 ? '01' : '00';
+    return {
+      preset,
+      commands: [
+        `FF 82 00 ${slot} 06 ${key.join(' ')}`,
+        `FF 86 00 00 05 01 00 ${blockHex} ${keyType} ${slot}`,
+      ],
+      expectedSw: '9000',
+    };
+  } else if (preset === 'desfire_select') {
+    bytes = ['90', '5A', '00', '00', '03', '00', '00', '00', '00'];
+  } else if (preset === 'iso15693_read') {
+    bytes = ['FF', 'B0', '00', blockHex, '04'];
+  } else {
+    throw new Error(`Unsupported APDU preset: ${preset}`);
+  }
+
+  return {
+    preset,
+    commands: [bytes.join(' ')],
+    cla: bytes[0],
+    ins: bytes[1],
+    p1: bytes[2],
+    p2: bytes[3],
+    expectedSw: preset === 'desfire_select' ? '9100' : '9000',
   };
 }
