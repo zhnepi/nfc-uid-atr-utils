@@ -49,3 +49,29 @@ export interface PcscApduResult {
 }
 
 export function buildPcscApdu(options?: BuildPcscApduOptions): PcscApduResult;
+
+export interface Ntag424SdmResult {
+  ndefFileBytes: number;
+  prefixCode: string;
+  uidOffset: number;
+  ctrOffset: number;
+  macInputOffset: number;
+  cmacOffset: number;
+  changeFileSettingsApdu: string;
+}
+
+export function calculateNtag424SdmOffsets(urlTemplate?: string): Ntag424SdmResult;
+
+export interface Ntag21xProtectionOptions {
+  chip?: 'ntag213' | 'ntag215' | 'ntag216';
+  auth0Page?: number;
+  protectRead?: boolean;
+}
+
+export interface Ntag21xProtectionResult {
+  chip: string;
+  maxNdefBytes: number;
+  commands: string[];
+}
+
+export function buildNtag21xProtectionPlan(options?: Ntag21xProtectionOptions): Ntag21xProtectionResult;

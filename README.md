@@ -7,6 +7,7 @@ Zero-dependency JavaScript / TypeScript ES module for converting **4-byte, 7-byt
 - **[Online NFC & RFID UID Converter (`8H10D` / Reverse Byte Order / Wiegand 26 / HID Simulator)](https://elvantic.com/en/nfc-uid-converter/)**
 - **[Online Smart Card ATR Parser & APDU `SW1 SW2` Status Word Lookup](https://elvantic.com/en/smart-card-atr-parser/)**
 - **[PC/SC APDU Command Builder & Keyboard-Wedge OEM Configurator](https://elvantic.com/en/pcsc-apdu-command-builder/)**
+- **[NTAG 424 DNA SUN/SDM Offset & NTAG21x Lock APDU Configurator](https://elvantic.com/en/ntag424-dna-ndef-configurator/)**
 - **[Side-by-Side 4-Model Smart Card & NFC Reader Spec Comparator & CSV BOM Builder](https://elvantic.com/en/compare-models/)**
 - **[Interactive 3-Step NFC & Smart Card Hardware Selector](https://elvantic.com/en/hardware-selector/)**
 

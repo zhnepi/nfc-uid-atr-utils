@@ -147,3 +147,73 @@ export function buildPcscApdu(options = {}) {
     expectedSw: preset === 'desfire_select' ? '9100' : '9000',
   };
 }
+
+export const NTAG21X_SPEC = Object.freeze({
+  ntag213: { maxNdefBytes: 137, cfg0: '29', cfg1: '2A', pwd: '2B', pack: '2C' },
+  ntag215: { maxNdefBytes: 492, cfg0: '83', cfg1: '84', pwd: '85', pack: '86' },
+  ntag216: { maxNdefBytes: 868, cfg0: 'E3', cfg1: 'E4', pwd: 'E5', pack: 'E6' },
+});
+
+function toLe3(n) {
+  const hex = (i) => ((n >> i) & 0xff).toString(16).toUpperCase().padStart(2, '0');
+  return `${hex(0)} ${hex(8)} ${hex(16)}`;
+}
+
+export function calculateNtag424SdmOffsets(urlTemplate = 'https://verify.example.com/tap?uid={UID}&ctr={CTR}&cmac={CMAC}') {
+  const raw = String(urlTemplate ?? '').trim();
+  const prefixes = [
+    ['http://www.', 0x01],
+    ['https://www.', 0x02],
+    ['http://', 0x03],
+    ['https://', 0x04],
+  ];
+  const hit = prefixes.find(([p]) => raw.startsWith(p));
+  if (!hit) throw new Error('SDM URL template must start with https:// or http://.');
+  const body = raw.slice(hit[0].length);
+  if (!body.includes('{UID}') || !body.includes('{CTR}') || !body.includes('{CMAC}')) {
+    throw new Error('SDM URL template must contain {UID}, {CTR}, and {CMAC}.');
+  }
+  const uIdx = body.indexOf('{UID}');
+  const cIdx = body.indexOf('{CTR}');
+  const mIdx = body.indexOf('{CMAC}');
+  if (mIdx < uIdx || mIdx < cIdx) throw new Error('{CMAC} must appear after {UID} and {CTR}.');
+
+  const expandedLen = body.replace('{UID}', '0'.repeat(14)).replace('{CTR}', '0'.repeat(6)).replace('{CMAC}', '0'.repeat(16)).length;
+  const payloadLen = 1 + expandedLen;
+  const ndefFileBytes = 2 + 4 + payloadLen;
+  if (payloadLen > 255 || ndefFileBytes > 256) {
+    throw new Error(`Expanded NDEF file (${ndefFileBytes} B) exceeds 256-byte Type 4 limit.`);
+  }
+
+  const uidOffset = 7 + uIdx + (cIdx < uIdx ? 1 : 0);
+  const ctrOffset = 7 + cIdx + (uIdx < cIdx ? 9 : 0);
+  const cmacOffset = 7 + mIdx + (uIdx < mIdx ? 9 : 0) + (cIdx < mIdx ? 1 : 0);
+  const macInputOffset = Math.min(uidOffset, ctrOffset);
+
+  return {
+    ndefFileBytes,
+    prefixCode: `0x${hit[1].toString(16).toUpperCase().padStart(2, '0')}`,
+    uidOffset,
+    ctrOffset,
+    macInputOffset,
+    cmacOffset,
+    changeFileSettingsApdu: `90 5F 00 00 0F 02 40 E0 EE C1 E0 00 ${toLe3(uidOffset)} ${toLe3(ctrOffset)} ${toLe3(macInputOffset)} ${toLe3(cmacOffset)} 00`,
+  };
+}
+
+export function buildNtag21xProtectionPlan({ chip = 'ntag213', auth0Page = 4, protectRead = false } = {}) {
+  const spec = NTAG21X_SPEC[chip];
+  if (!spec) throw new Error(`Unsupported NTAG21x chip: ${chip}`);
+  const auth0Hex = Math.max(0, Math.min(255, Number(auth0Page) || 4)).toString(16).toUpperCase().padStart(2, '0');
+  const prot = protectRead ? '80' : '00';
+  return {
+    chip,
+    maxNdefBytes: spec.maxNdefBytes,
+    commands: [
+      `FF D6 00 ${spec.pwd} 04 <PWD0> <PWD1> <PWD2> <PWD3>`,
+      `FF D6 00 ${spec.pack} 04 <PACK0> <PACK1> 00 00`,
+      `FF D6 00 ${spec.cfg1} 04 ${prot} 05 00 00`,
+      `FF D6 00 ${spec.cfg0} 04 00 00 00 ${auth0Hex}`,
+    ],
+  };
+}

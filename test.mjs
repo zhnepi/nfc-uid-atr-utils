@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildPcscApdu, convertNfcUid, normalizeHexBytes, verifyAtrChecksum } from './index.mjs';
+import {
+  buildNtag21xProtectionPlan,
+  buildPcscApdu,
+  calculateNtag424SdmOffsets,
+  convertNfcUid,
+  normalizeHexBytes,
+  verifyAtrChecksum,
+} from './index.mjs';
 
 test('converts 4-byte and 7-byte NFC UIDs to 8H10D, reversed Hex and Wiegand 26', () => {
   assert.deepEqual(normalizeHexBytes('0x04:a1:b2:c3'), ['04', 'A1', 'B2', 'C3']);
@@ -36,4 +43,16 @@ test('builds PC/SC APDU frames for UID, NTAG, MIFARE and DESFire', () => {
   assert.equal(mf.commands.length, 2);
   assert.equal(mf.commands[0], 'FF 82 00 01 06 FF FF FF FF FF FF');
   assert.equal(mf.commands[1], 'FF 86 00 00 05 01 00 04 61 01');
+});
+
+test('calculates NTAG 424 DNA SDM offsets and NTAG21x lock APDU plans', () => {
+  const sdm = calculateNtag424SdmOffsets('https://verify.example.com/tap?uid={UID}&ctr={CTR}&cmac={CMAC}');
+  assert.equal(sdm.uidOffset, 34);
+  assert.equal(sdm.ctrOffset, 53);
+  assert.equal(sdm.cmacOffset, 65);
+  assert.match(sdm.changeFileSettingsApdu, /^90 5F 00 00 0F 02 40/);
+
+  const lock213 = buildNtag21xProtectionPlan({ chip: 'ntag213', auth0Page: 4, protectRead: false });
+  assert.equal(lock213.commands.length, 4);
+  assert.equal(lock213.commands[3], 'FF D6 00 29 04 00 00 00 04');
 });
